@@ -6,10 +6,14 @@ class TodoApp {
   }
 
   addTodo(text) {
+    if (!text || typeof text !== 'string' || !text.trim()) {
+      throw new Error('Todo text must be a non-empty string');
+    }
     const todo = {
       id: Date.now(),
-      text: text,
-      done: false
+      text: text.trim(),
+      done: false,
+      createdAt: new Date().toISOString()
     };
     this.todos.push(todo);
     return todo;
@@ -20,25 +24,22 @@ class TodoApp {
   }
 
   toggleTodo(id) {
-    for (let i = 0; i < this.todos.length; i++) {
-      if (this.todos[i].id === id) {
-        this.todos[i].done = !this.todos[i].done;
-      }
+    const todo = this.todos.find(t => t.id === id);
+    if (todo) {
+      todo.done = !todo.done;
     }
   }
 
   getTodos() {
-    return this.todos;
+    return [...this.todos];
   }
 
   getPendingCount() {
-    let count = 0;
-    for (let i = 0; i < this.todos.length; i++) {
-      if (!this.todos[i].done) {
-        count++;
-      }
-    }
-    return count;
+    return this.todos.filter(t => !t.done).length;
+  }
+
+  clearDone() {
+    this.todos = this.todos.filter(t => !t.done);
   }
 }
 
